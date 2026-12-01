@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      restore_export:
+        description: 'Restore vcpkg export from cache'
+        type: boolean
+        default: true
+
+jobs:
+  build:
+    permissions: {}
+    uses: $/.github/workflows/ci.yml
+
+  upload-assets:
+    name: Upload source assets
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: Release
+      deployment: false
+    permissions:
+      contents: write
+    steps:
+    - name: checkout
+      uses: actions/checkout@v6.1.0
+      with:
+        persist-credentials: false
+    - name: Restore arm64-android assets
+      uses: actions/cache/restore@v5
+      with:
+        path: cache/downloads
+        key: ${{ needs.build.outputs.arm64-android }}
+        fail-on-cache-miss: true
+    - name: Restore arm64-macos assets
+      uses: actions/cache/restore@v5
+      with:
+        path: cache/downloads
+        key: ${{ needs.build.outputs.arm64-macos }}
+        fail-on-cache-miss: true
+    - name: Restore x64-android assets
+      uses: actions/cache/restore@v5
+      with:
+        path: cache/downloads
+        key: ${{ needs.build.outputs.x64-android }}
+        fail-on-cache-miss: true
+    - name: Restore x64-osx assets
+      uses: actions/cache/restore@v5
+      with:
+        path: cache/downloads
+        key: ${{ needs.build.outputs.x64-macos }}
+        fail-on-cache-miss: true
+    - name: Restore x64-windows assets
+      uses: actions/cache/restore@v5
+      with:
+        path: cache/downloads
+        key: ${{ needs.build.outputs.x64-windows }}
+        fail-on-cache-miss: true
+    - name: gh release upload assets
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -e
+        rm -Rf \
+          cache/downloads/tools \
+          cache/downloads/automake-* \
+          cache/downloads/cmake-4* \
+          cache/downloads/dbus-* \
+          cache/downloads/gettext-* \
+          cache/downloads/glib-* \
+          cache/downloads/GNOME-at-spi2-* \
+          cache/downloads/jom_* \
+          cache/downloads/libcap-* \
+          cache/downloads/msys2-* \
+          cache/downloads/nasm-* \
+          cache/downloads/pkgconf-* \
+          cache/downloads/python-3* \
+          cache/downloads/strawberry-perl-* \
+          cache/downloads/systemd-* \
+          cache/downloads/util-linux-* \
+          cache/downloads/win_flex_bison-* \
+          #
+        gh release create --draft --title assets assets || true
+        gh release upload --clobber assets cache/downloads/*

@@ -23,6 +23,22 @@ on:
         description: 'Build jobs matching this pattern'
         type: string
         default: "^"
+    outputs:
+      arm64-android:
+        description: 'arm64-android assets key'
+        value: ${{ jobs.arm64-android.outputs.assets }}
+      arm64-macos:
+        description: 'arm64-macos assets key'
+        value: ${{ jobs.arm64-macos.outputs.assets }}
+      x64-android:
+        description: 'x64-android assets key'
+        value: ${{ jobs.x64-android.outputs.assets }}
+      x64-macos:
+        description: 'x64-macos assets key'
+        value: ${{ jobs.x64-macos.outputs.assets }}
+      x64-windows:
+        description: 'x64-windows assets key'
+        value: ${{ jobs.x64-windows.outputs.assets }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -170,77 +186,3 @@ jobs:
           -DVCPKG_CRT_LINKAGE=dynamic
           -DCMAKE_C_COMPILER=cl
           -DCMAKE_CXX_COMPILER=cl
-
-  # Uploads to GH releases need permissions:write.
-  # A GHA "environment" is used to gate when to run this sensitive job.
-  upload-assets:
-    name: Upload source assets
-    needs: [ arm64-android, arm64-macos, x64-android, x64-macos, x64-windows ]
-    if: ${{ inputs.upload_assets }}
-    runs-on: ubuntu-24.04
-    environment:
-      name: Release
-      deployment: false
-    permissions:
-      contents: write
-    steps:
-    - name: checkout
-      uses: actions/checkout@v6.1.0
-      with:
-        persist-credentials: false
-    - name: Restore arm64-android assets
-      uses: actions/cache/restore@v5
-      with:
-        path: cache/downloads
-        key: ${{ needs.arm64-android.outputs.assets }}
-        fail-on-cache-miss: true
-    - name: Restore arm64-macos assets
-      uses: actions/cache/restore@v5
-      with:
-        path: cache/downloads
-        key: ${{ needs.arm64-macos.outputs.assets }}
-        fail-on-cache-miss: true
-    - name: Restore x64-android assets
-      uses: actions/cache/restore@v5
-      with:
-        path: cache/downloads
-        key: ${{ needs.x64-android.outputs.assets }}
-        fail-on-cache-miss: true
-    - name: Restore x64-osx assets
-      uses: actions/cache/restore@v5
-      with:
-        path: cache/downloads
-        key: ${{ needs.x64-macos.outputs.assets }}
-        fail-on-cache-miss: true
-    - name: Restore x64-windows assets
-      uses: actions/cache/restore@v5
-      with:
-        path: cache/downloads
-        key: ${{ needs.x64-windows.outputs.assets }}
-        fail-on-cache-miss: true
-    - name: gh release upload assets-collection
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        set -e
-        rm -Rf \
-          cache/downloads/tools \
-          cache/downloads/automake-* \
-          cache/downloads/cmake-4* \
-          cache/downloads/dbus-* \
-          cache/downloads/gettext-* \
-          cache/downloads/glib-* \
-          cache/downloads/GNOME-at-spi2-* \
-          cache/downloads/jom_* \
-          cache/downloads/libcap-* \
-          cache/downloads/msys2-* \
-          cache/downloads/nasm-* \
-          cache/downloads/pkgconf-* \
-          cache/downloads/python-3* \
-          cache/downloads/strawberry-perl-* \
-          cache/downloads/systemd-* \
-          cache/downloads/util-linux-* \
-          cache/downloads/win_flex_bison-* \
-          #
-        gh release create --draft --title assets-collection assets-collection || true
-        gh release upload --clobber assets-collection cache/downloads/*
