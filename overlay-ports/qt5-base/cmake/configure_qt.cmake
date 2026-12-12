@@ -7,8 +7,13 @@ function(configure_qt)
 
     # PATH adjustments before adding the compiler dir
     vcpkg_find_acquire_program(PYTHON3)
-    cmake_path(GET PYTHON3 PARENT_PATH PYTHON3_EXE_PATH)
-    vcpkg_add_to_path(PREPEND "${PYTHON3_EXE_PATH}")
+    cmake_path(GET PYTHON3 FILENAME python3_command)
+    find_program(system_python3 NAMES "${python3_command}" PATHS ENV PATH NO_DEFAULT_PATH)
+    # Avoid injecting the system dir before custom dirs (e.g. for a particular JDK)
+    if(NOT PYTHON3 STREQUAL system_python3)
+        cmake_path(GET PYTHON3 PARENT_PATH PYTHON3_EXE_PATH)
+        vcpkg_add_to_path(PREPEND "${PYTHON3_EXE_PATH}")
+    endif()
 
     vcpkg_cmake_get_vars(detected_file)
     include("${detected_file}")
