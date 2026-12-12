@@ -24,6 +24,7 @@ function(configure_qt)
         list(APPEND _csc_OPTIONS -xplatform ${_csc_TARGET_PLATFORM})  # host detected by qt
     else()
         list(APPEND _csc_OPTIONS -platform ${_csc_TARGET_PLATFORM})   # native
+        file(APPEND "${CURRENT_PACKAGES_DIR}/share/${PORT}/vcpkg-port-config.cmake" "set(VCPKG_QT_HOST_MKSPEC linux-g++)\n")
     endif()
     if(VCPKG_TARGET_IS_ANDROID)
         cmake_path(GET VCPKG_DETECTED_CMAKE_CXX_COMPILER PARENT_PATH ndk_bin_dir)
@@ -43,6 +44,9 @@ function(configure_qt)
             set(ANDROID_SDK_ROOT "$ENV{ANDROID_HOME}")
         endif()
         list(APPEND _csc_OPTIONS -android-sdk "${ANDROID_SDK_ROOT}")
+        foreach(var IN ITEMS ALL_ANDROID_ABIS ANDROID_NDK_PLATFORM ANDROID_NDK_ROOT ANDROID_NDK_HOST ANDROID_SDK_ROOT)
+            unset(ENV{${var}})
+        endforeach()
     endif()
 
     if(DEFINED _csc_HOST_TOOLS_ROOT)
