@@ -83,10 +83,15 @@ runs:
           ;;
         esac
 
+        if test -f "${VCPKG_DIR}/mapper-vcpkg-assets.cmake"; then
+          : ${X_VCPKG_ASSET_SOURCES:=clear;x-script,cmake "-DSHA512={sha512}" "-DDEST={dst}" "-P${VCPKG_DIR}/mapper-vcpkg-assets.cmake"}
+        fi
+
         cat << : | tee -a "${GITHUB_OUTPUT}"
         hash=${HASH}
         key=${HOST_TRIPLET}_${TARGET_TRIPLET}_${HASH}
         toolchain_file=${TOOLCHAIN_FILE}
+        asset_sources=${X_VCPKG_ASSET_SOURCES}
         :
 
     - name: Restore vcpkg export
@@ -174,6 +179,7 @@ runs:
         VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/cache/artifacts
         VCPKG_DOWNLOADS: ${{ github.workspace }}/cache/downloads
         VCPKG_DIR: ${{ steps.workflow-configuration.outputs.vcpkg_dir }}
+        X_VCPKG_ASSET_SOURCES: ${{ steps.vcpkg-configuration.outputs.asset_sources }}
       run: |
         set -e
         mkdir -p "${VCPKG_DEFAULT_BINARY_CACHE}"
@@ -191,6 +197,7 @@ runs:
         VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/cache/artifacts
         VCPKG_DOWNLOADS: ${{ github.workspace }}/cache/downloads
         VCPKG_DIR: ${{ steps.workflow-configuration.outputs.vcpkg_dir }}
+        X_VCPKG_ASSET_SOURCES: x-block-origin
       run: |
         set -e
         mkdir -p "${VCPKG_DEFAULT_BINARY_CACHE}"
