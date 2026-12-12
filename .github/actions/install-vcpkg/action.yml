@@ -36,7 +36,7 @@ runs:
         if test -f .github/WORKFLOW_LABEL && grep -q 'vcpkg' .github/WORKFLOW_LABEL
         then
           LABEL=vcpkg
-          VCPKG_DIR=
+          VCPKG_DIR=$(pwd)
         else
           LABEL=mapper
           VCPKG_DIR=$(cd "$ACTION_PATH/../../.."; pwd)
@@ -57,7 +57,7 @@ runs:
       run: |
         set -e
         test -n "${LABEL}" # or fail early
-        test -z "${VCPKG_DIR}" || cd "${VCPKG_DIR}"
+        cd "${VCPKG_DIR}"
         CONFIGURATION=$(
           find vcpkg.json vcpkg-configuration.json overlay-ports overlay-triplets -type f -exec sha1sum '{}' ';' |
           sed -e '/overlay-triplets[/]/ {' -e "/[/]${HOST_TRIPLET}[.]cmake/ p" -e "/[/]${TARGET_TRIPLET}[.]cmake/ p" -e 'd' -e '}' |
@@ -178,7 +178,7 @@ runs:
         set -e
         mkdir -p "${VCPKG_DEFAULT_BINARY_CACHE}"
         mkdir -p "${VCPKG_DOWNLOADS}"
-        test -z "${VCPKG_DIR}" || cd "${VCPKG_DIR}"
+        cd "${VCPKG_DIR}"
         vcpkg install --host-triplet="${HOST_TRIPLET}" --triplet="${TARGET_TRIPLET}" --only-downloads --no-binarycaching --x-install-root="${GITHUB_WORKSPACE}/only_downloads"
 
     - name: vcpkg install --triplet=${{ inputs.target_triplet }}
@@ -195,7 +195,7 @@ runs:
         set -e
         mkdir -p "${VCPKG_DEFAULT_BINARY_CACHE}"
         mkdir -p "${VCPKG_DOWNLOADS}"
-        test -z "${VCPKG_DIR}" || cd "${VCPKG_DIR}"
+        cd "${VCPKG_DIR}"
         vcpkg install --host-triplet="${HOST_TRIPLET}" --triplet="${TARGET_TRIPLET}" --x-install-root="${GITHUB_WORKSPACE}/vcpkg_installed"
 
     - name: Cleanup
@@ -227,7 +227,7 @@ runs:
         VCPKG_DIR: ${{ steps.workflow-configuration.outputs.vcpkg_dir }}
       run: |
         set -e
-        test -z "${VCPKG_DIR}" || cd "${VCPKG_DIR}"
+        cd "${VCPKG_DIR}"
         vcpkg export --raw --output-dir="${GITHUB_WORKSPACE}" --x-install-root="${GITHUB_WORKSPACE}/vcpkg_installed"
         cd "${GITHUB_WORKSPACE}"
         mv vcpkg-export-* vcpkg-export
