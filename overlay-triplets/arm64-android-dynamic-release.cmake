@@ -12,3 +12,7 @@ set(VCPKG_QT_TARGET_MKSPEC android-clang)
 list(APPEND Z_VCPKG_POST_PORTFILE_INCLUDES "${CMAKE_CURRENT_LIST_DIR}/../scripts/strip.cmake")
 file(GLOB ndk_paths "/usr/local/lib/android/sdk/ndk/*/toolchains/llvm/prebuilt/*/bin")
 find_program(STRIP_COMMAND NAMES llvm-strip PATHS ${ndk_paths})
+
+if(VCPKG_CMAKE_SYSTEM_VERSION VERSION_LESS "28")
+    set(X_VCPKG_BUILD_GNU_LIBICONV 1)
+endif()
