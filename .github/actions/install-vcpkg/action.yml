@@ -83,8 +83,9 @@ runs:
           ;;
         esac
 
-        if test -f "${VCPKG_DIR}/mapper-vcpkg-assets.cmake"; then
-          : ${X_VCPKG_ASSET_SOURCES:=clear;x-script,cmake "-DSHA512={sha512}" "-DDEST={dst}" "-P${VCPKG_DIR}/mapper-vcpkg-assets.cmake"}
+        MAPPER_VCPKG_ASSETS="${VCPKG_DIR}/scripts/mapper-vcpkg-assets.cmake"
+        if test -f "${MAPPER_VCPKG_ASSETS}"; then
+          : ${X_VCPKG_ASSET_SOURCES:=clear;x-script,cmake "-DSHA512={sha512}" "-DDEST={dst}" "-P${MAPPER_VCPKG_ASSETS}"}
         fi
 
         cat << : | tee -a "${GITHUB_OUTPUT}"
