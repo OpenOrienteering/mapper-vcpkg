@@ -1,3 +1,17 @@
+set(debian_patch_file qtimageformats-opensource-src_5.15.19-2.debian.tar.xz)
+vcpkg_download_distfile(debian_patch_archive
+    FILENAME "${debian_patch_file}"
+    URLS "https://snapshot.debian.org/archive/debian/20260618T143056Z/pool/main/q/qtimageformats-opensource-src/${debian_patch_file}"
+    SHA512 9ad1957cbba9c1f55721e90163732567cdc19421d610ec477d24df8491553b9dc2bbedd63e7ea8ac1525234017e9411bd9ffb3fce8351dda21dfd0eafd2fbabc
+)
+vcpkg_extract_source_archive(debian_patch_dir
+    ARCHIVE "${debian_patch_archive}"
+)
+file(STRINGS "${debian_patch_dir}/patches/series" debian_patches REGEX "^[^# ]")
+list(REMOVE_ITEM debian_patches
+)
+list(TRANSFORM debian_patches PREPEND "${debian_patch_dir}/patches/")
+
 set(VCPKG_POLICY_EMPTY_INCLUDE_FOLDER enabled)
 
 include("${CURRENT_INSTALLED_DIR}/share/qt5/qt_port_functions.cmake")
@@ -46,4 +60,9 @@ else()
     list(APPEND CORE_OPTIONS -no-webp)
 endif()
 
-qt_submodule_installation(BUILD_OPTIONS ${CORE_OPTIONS} BUILD_OPTIONS_RELEASE ${OPT_REL} BUILD_OPTIONS_DEBUG ${OPT_DBG})
+qt_submodule_installation(
+    PATCHES ${debian_patches}
+    BUILD_OPTIONS ${CORE_OPTIONS}
+    BUILD_OPTIONS_RELEASE ${OPT_REL}
+    BUILD_OPTIONS_DEBUG ${OPT_DBG}
+)
