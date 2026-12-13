@@ -39,7 +39,25 @@ endif()
 #########################
 ## Downloading Qt5-Base
 
+set(debian_patch_file qtbase-opensource-src_5.15.19+dfsg-11.debian.tar.xz)
+vcpkg_download_distfile(debian_patch_archive
+    FILENAME "${debian_patch_file}"
+    URLS "https://snapshot.debian.org/archive/debian/20261208T203211Z/pool/main/q/qtbase-opensource-src/${debian_patch_file}"
+    SHA512 703a30e3f2248262efb1ead5d2fb13491f616f45a09b798a4aeeae98749ecf81f221682c27db8e6ef24d1edb7388a658f58b914f572032050adc3991db8bbd72
+)
+vcpkg_extract_source_archive(debian_patch_dir
+    ARCHIVE "${debian_patch_archive}"
+)
+file(STRINGS "${debian_patch_dir}/patches/series" debian_patches REGEX "^[^# ]")
+list(REMOVE_ITEM debian_patches
+    cross_build_mysql.diff  # patched by vcpkg
+    openssl4.diff           # not using openssl4
+)
+list(TRANSFORM debian_patches PREPEND "${debian_patch_dir}/patches/")
+
 set(PATCHES
+    ${debian_patches}
+
     patches/android.diff
     patches/android-support-macros.diff
     patches/androiddeployqt-54c9596.diff
@@ -78,6 +96,16 @@ if(VCPKG_TARGET_IS_OSX)
 endif()
 
 qt_download_submodule(OUT_SOURCE_PATH SOURCE_PATH PATCHES ${PATCHES})
+
+# Debian patches assume C++17. This affects also host tools.
+vcpkg_replace_string("${SOURCE_PATH}/mkspecs/features/default_post.prf"
+    "\n        cxxstd = CXX11"
+    "\n        cxxstd = CXX1Z"
+)
+vcpkg_replace_string("${SOURCE_PATH}/configure"
+    "QMAKE_CXXFLAGS_CXX11"
+    "QMAKE_CXXFLAGS_CXX1Z"
+)
 
 # Remove vendored dependencies to ensure they are not picked up by the build
 foreach(DEPENDENCY IN ITEMS double-conversion freetype harfbuzz-ng libjpeg libpng md4c pcre2 sqlite #[[zlib]])
