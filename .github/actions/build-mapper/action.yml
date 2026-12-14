@@ -45,6 +45,28 @@ runs:
         host_triplet: ${{ inputs.host_triplet }}
         restore_export: ${{ inputs.restore_export }}
 
+    - name: Restore doxygen download
+      id: cache-doxygen
+      if: ${{ runner.os == 'macOS' && runner.arch == 'X64' }}
+      uses: actions/cache@v6
+      with:
+        path: ~/doxygen-mac-intel.zip
+        key: doxygen-mac-intel-1.18.0
+
+    - name: Install pristine doxygen
+      if: ${{ runner.os == 'macOS' && runner.arch == 'X64' }}
+      shell: bash
+      env:
+        DOXYGEN_URL: https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0-mac-intel.zip
+        DOXYGEN_SHA: 70fb5e7c55681193d9a5f27e684e61187c3af6b793dd2527c20fec23548de1540d0f8a9045f62f161c68853879b3a6233a1d372c5938d505cf3edd035b5f77a1
+      run: |
+        set -e
+        cd '${{ github.workspace }}'
+        test -f doxygen-mac-intel.zip || vcpkg x-download doxygen-mac-intel.zip "${DOXYGEN_SHA}" --url="${DOXYGEN_URL}"
+        unzip doxygen-mac-intel.zip
+        test -x "doxygen-1.18.0/doxygen" || exit 1
+        echo '${{ github.workspace }}/doxygen-1.18.0' >> "${GITHUB_PATH}"
+
     - name: Build system setup
       id: setup
       shell: bash
