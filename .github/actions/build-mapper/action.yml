@@ -73,7 +73,7 @@ runs:
           then
             sudo mv /usr/local/include-no-default /usr/local/include
           fi
-          brew install doxygen
+          doxygen -V || brew install doxygen
           brew --prefix
           # https://github.com/microsoft/vcpkg/issues/48417 ?
           if test -d /usr/local/include && test "$RUNNER_ARCH" == "X64"
