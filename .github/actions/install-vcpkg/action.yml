@@ -186,7 +186,7 @@ runs:
         mkdir -p "${VCPKG_DEFAULT_BINARY_CACHE}"
         mkdir -p "${VCPKG_DOWNLOADS}"
         cd "${VCPKG_DIR}"
-        vcpkg install --host-triplet="${HOST_TRIPLET}" --triplet="${TARGET_TRIPLET}" --only-downloads --no-binarycaching --x-install-root="${GITHUB_WORKSPACE}/only_downloads"
+        vcpkg install --host-triplet="${HOST_TRIPLET}" --triplet="${TARGET_TRIPLET}" --only-downloads --keep-going --x-install-root="${GITHUB_WORKSPACE}/only_downloads"
 
     - name: vcpkg install --triplet=${{ inputs.target_triplet }}
       id: vcpkg-install
@@ -204,7 +204,7 @@ runs:
         mkdir -p "${VCPKG_DEFAULT_BINARY_CACHE}"
         mkdir -p "${VCPKG_DOWNLOADS}"
         cd "${VCPKG_DIR}"
-        vcpkg install --host-triplet="${HOST_TRIPLET}" --triplet="${TARGET_TRIPLET}" --x-install-root="${GITHUB_WORKSPACE}/vcpkg_installed"
+        vcpkg install --host-triplet="${HOST_TRIPLET}" --triplet="${TARGET_TRIPLET}" --no-print-usage --keep-going --clean-buildtrees-after-build --clean-packages-after-build --x-install-root="${GITHUB_WORKSPACE}/vcpkg_installed"
 
     - name: Cleanup
       if: ${{ steps.restore-export.outputs.cache-hit != 'true' && always() }}
