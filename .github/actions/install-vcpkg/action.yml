@@ -59,7 +59,7 @@ runs:
         test -n "${LABEL}" # or fail early
         cd "${VCPKG_DIR}"
         CONFIGURATION=$(
-          find vcpkg.json vcpkg-configuration.json overlay-ports overlay-triplets -type f -exec sha1sum '{}' ';' |
+          find vcpkg.json vcpkg-configuration.json overlay-ports empty-ports overlay-triplets -type f -exec sha1sum '{}' ';' |
           sed -e '/overlay-triplets[/]/ {' -e "/[/]${HOST_TRIPLET}[.]cmake/ p" -e "/[/]${TARGET_TRIPLET}[.]cmake/ p" -e 'd' -e '}' |
           sort -u )
         echo "$CONFIGURATION"
