@@ -86,10 +86,10 @@ set(PATCHES
     patches/qmake-arm64.patch          # Fix by Oliver Wolff to support ARM64 hosts on Windows
 )
 if(VCPKG_TARGET_IS_OSX)
-    execute_process(COMMAND xcrun --sdk macosx --show-sdk-version
+    vcpkg_execute_in_download_mode(COMMAND xcrun --sdk macosx --show-sdk-version
             OUTPUT_VARIABLE OSX_SDK_VERSION
             OUTPUT_STRIP_TRAILING_WHITESPACE)
-    if(${OSX_SDK_VERSION} VERSION_GREATER_EQUAL 26)
+    if("${OSX_SDK_VERSION}" VERSION_GREATER_EQUAL 26)
         # macOS 26 Tahoe has removed AGL APIs https://bugreports.qt.io/browse/QTBUG-137687
         list(APPEND PATCHES patches/macos26-opengl.patch)
     endif()
