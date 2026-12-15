@@ -171,23 +171,6 @@ runs:
           ;;
         esac
 
-    - name: vcpkg install --only-downloads
-      if: ${{ steps.restore-export.outputs.cache-hit != 'true' && steps.workflow-configuration.outputs.label == 'vcpkg' }}
-      shell: bash
-      env:
-        HOST_TRIPLET: ${{ inputs.host_triplet }}
-        TARGET_TRIPLET: ${{ inputs.target_triplet }}
-        VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/cache/artifacts
-        VCPKG_DOWNLOADS: ${{ github.workspace }}/cache/downloads
-        VCPKG_DIR: ${{ steps.workflow-configuration.outputs.vcpkg_dir }}
-        X_VCPKG_ASSET_SOURCES: ${{ steps.vcpkg-configuration.outputs.asset_sources }}
-      run: |
-        set -e
-        mkdir -p "${VCPKG_DEFAULT_BINARY_CACHE}"
-        mkdir -p "${VCPKG_DOWNLOADS}"
-        cd "${VCPKG_DIR}"
-        vcpkg install --host-triplet="${HOST_TRIPLET}" --triplet="${TARGET_TRIPLET}" --only-downloads --keep-going --x-install-root="${GITHUB_WORKSPACE}/only_downloads"
-
     - name: vcpkg install --triplet=${{ inputs.target_triplet }}
       id: vcpkg-install
       if: ${{ steps.restore-export.outputs.cache-hit != 'true' }}
@@ -198,7 +181,7 @@ runs:
         VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/cache/artifacts
         VCPKG_DOWNLOADS: ${{ github.workspace }}/cache/downloads
         VCPKG_DIR: ${{ steps.workflow-configuration.outputs.vcpkg_dir }}
-        X_VCPKG_ASSET_SOURCES: ${{ steps.vcpkg-configuration.outputs.asset_sources }};x-block-origin
+        X_VCPKG_ASSET_SOURCES: ${{ steps.vcpkg-configuration.outputs.asset_sources }}
       run: |
         set -e
         mkdir -p "${VCPKG_DEFAULT_BINARY_CACHE}"
