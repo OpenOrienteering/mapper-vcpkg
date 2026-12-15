@@ -1,5 +1,12 @@
 vcpkg_buildpath_length_warning(37)
 
+if(NOT COMMAND x_vcpkg_pkgconfig_get_modules)
+    # during vcpkg install --only-downloads
+    function(x_vcpkg_pkgconfig_get_modules)
+        message(SEND_ERROR "Using no-op x_vcpkg_pkgconfig_get_modules()")
+    endfunction()
+endif()
+
 if(VCPKG_TARGET_IS_LINUX)
     message(WARNING "qt5-base currently requires some packages from the system package manager. "
     "They can be installed on Ubuntu systems via "
