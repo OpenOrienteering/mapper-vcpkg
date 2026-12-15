@@ -198,7 +198,7 @@ runs:
         VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/cache/artifacts
         VCPKG_DOWNLOADS: ${{ github.workspace }}/cache/downloads
         VCPKG_DIR: ${{ steps.workflow-configuration.outputs.vcpkg_dir }}
-        X_VCPKG_ASSET_SOURCES: x-block-origin
+        X_VCPKG_ASSET_SOURCES: ${{ steps.vcpkg-configuration.outputs.asset_sources }};x-block-origin
       run: |
         set -e
         mkdir -p "${VCPKG_DEFAULT_BINARY_CACHE}"
