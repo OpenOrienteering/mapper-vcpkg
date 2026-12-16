@@ -83,7 +83,7 @@ runs:
           ;;
         esac
 
-        case "RUNNER_OS" in
+        case "${RUNNER_OS}" in
         Windows)
           # MSYS bash, Windows CMake
           MAPPER_VCPKG_ASSETS=$(cygpath --mixed "${VCPKG_DIR}/scripts/mapper-vcpkg-assets.cmake")
