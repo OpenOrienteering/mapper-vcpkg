@@ -50,8 +50,8 @@ runs:
       if: ${{ runner.os == 'macOS' && runner.arch == 'X64' }}
       uses: actions/cache@v6
       with:
-        path: ~/doxygen-mac-intel.zip
-        key: doxygen-mac-intel-1.18.0
+        path: ${{ github.workspace }}/doxygen-mac-intel.zip
+        key: doxygen-${{ steps.setup-vcpkg.outputs.key }}
 
     - name: Install pristine doxygen
       if: ${{ runner.os == 'macOS' && runner.arch == 'X64' }}
