@@ -170,7 +170,6 @@ runs:
           -DVCPKG_HOST_TRIPLET=${HOST_TRIPLET} \
           -DVCPKG_MANIFEST_MODE=OFF \
           -DLICENSING_PROVIDER=vcpkg \
-          ${{ case(contains(inputs.target_triplet, 'android'), '-DANDROIDDEPLOYQT_EXECUTABLE=${GITHUB_WORKSPACE}/vcpkg-export/installed/${TARGET_TRIPLET}/tools/qt5/bin/androiddeployqt', '') }} \
           $CMAKE_ARGS \
           || exit 1
         :
