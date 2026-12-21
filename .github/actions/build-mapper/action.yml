@@ -146,6 +146,7 @@ runs:
     - name: Configure Mapper
       shell: bash
       env:
+        ACTION_PATH: ${{ github.action_path }}
         CMAKE_ARGS: ${{ inputs.cmake_args }}
         HOST_TRIPLET: ${{ inputs.host_triplet }}
         TARGET_TRIPLET: ${{ inputs.target_triplet }}
@@ -170,7 +171,7 @@ runs:
           -DVCPKG_HOST_TRIPLET=${HOST_TRIPLET} \
           -DVCPKG_MANIFEST_MODE=OFF \
           -DLICENSING_PROVIDER=vcpkg \
-          $CMAKE_ARGS \
+          -C ${ACTION_PATH}/../../../scripts/vars-from-env.cmake \
           || exit 1
         :
 
