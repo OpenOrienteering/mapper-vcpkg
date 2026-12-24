@@ -9,7 +9,7 @@ inputs:
     type: string
   restore_export:
     type: boolean
-    default: false
+    default: true
 outputs:
   key:
     description: "Configuration identifier"
@@ -106,7 +106,7 @@ runs:
 
     - name: Restore vcpkg export
       id: restore-export
-      if: ${{ steps.workflow-configuration.outputs.label != 'vcpkg' || inputs.restore_export == true }}
+      if: ${{ inputs.restore_export == true }}
       uses: actions/cache/restore@v5
       with:
         path: ${{ github.workspace }}/vcpkg-export
