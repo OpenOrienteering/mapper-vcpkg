@@ -58,7 +58,6 @@ runs:
         set -e
         test -n "${LABEL}" # or fail early
         cd "${VCPKG_DIR}"
-        source_date=$(git log -1 --format="%ct")
         CONFIGURATION=$(
           find vcpkg.json vcpkg-configuration.json overlay-ports empty-ports overlay-triplets -type f -exec sha1sum '{}' ';' |
           sed -e '/overlay-triplets[/]/ {' -e "/[/]${HOST_TRIPLET}[.]cmake/ p" -e "/[/]${TARGET_TRIPLET}[.]cmake/ p" -e 'd' -e '}' |
@@ -102,7 +101,6 @@ runs:
         key=${HOST_TRIPLET}_${TARGET_TRIPLET}_${HASH}
         toolchain_file=${TOOLCHAIN_FILE}
         asset_sources=${X_VCPKG_ASSET_SOURCES}
-        source_date=${source_date}
         :
 
     - name: Restore vcpkg export
@@ -188,7 +186,6 @@ runs:
       env:
         HOST_TRIPLET: ${{ inputs.host_triplet }}
         TARGET_TRIPLET: ${{ inputs.target_triplet }}
-        SOURCE_DATE_EPOCH: ${{ steps.vcpkg-configuration.outputs.source_date }}
         VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/cache/artifacts
         VCPKG_DOWNLOADS: ${{ github.workspace }}/cache/downloads
         VCPKG_DIR: ${{ steps.workflow-configuration.outputs.vcpkg_dir }}
